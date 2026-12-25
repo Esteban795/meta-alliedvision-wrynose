@@ -96,9 +96,6 @@ VIMBAX_FIRMWARE_UPDATER = " \
 
 do_install () {
     install -d ${D}${vimbax_bindir}
-    install -d ${D}${vimbax_bindir}/wayland-decoration-client
-    install -d ${D}${vimbax_bindir}/wayland-graphics-integration-client
-    install -d ${D}${vimbax_bindir}/wayland-shell-integration
     install -d ${D}${vimbax_bindir}/platforms
     install -d ${D}${vimbax_bindir}/plugins
     install -d ${D}${vimbax_libdir}
@@ -110,6 +107,28 @@ do_install () {
     install -d ${D}${sysconfdir}/udev/rules.d/
     install -d ${D}${vimbax_includedir}
     install -d ${D}${vimbax_libdir}/cmake
+
+    // Because wayland got added as default in wrynose' DISTRO_FEATURES
+    if ${@bb.utils.contains_any('DISTRO_FEATURES', 'x11 wayland', 'true', 'false', d)}; then
+        if ${@bb.utils.contains('DISTRO_FEATURES', 'wayland', 'true', 'false', d)}; then
+            install -d ${D}${vimbax_bindir}/wayland-decoration-client
+            install -d ${D}${vimbax_bindir}/wayland-graphics-integration-client
+            install -d ${D}${vimbax_bindir}/wayland-shell-integration
+            install -m 0644 ${S}/bin/platforms/libqwayland-*.so ${D}${vimbax_bindir}/platforms
+        fi
+        if ${@bb.utils.contains('DISTRO_FEATURES', 'x11', 'true', 'false', d)}; then
+            install -m 0644 ${S}/bin/platforms/libqxcb.so ${D}${vimbax_bindir}/platforms
+        fi
+
+        # VIMBAX_GUI_LIBS already defines includes the correct libs for either x11 or wayland
+        for lib in ${VIMBAX_GUI_LIBS}; do
+            install -m 0644 ${S}/bin/${lib} ${D}${vimbax_bindir}/${lib}
+        done
+
+        install -m 0755 ${S}/bin/VimbaXViewer ${D}${vimbax_bindir}/VimbaXViewer
+        install -m 0644 ${S}/bin/plugins/* ${D}${vimbax_bindir}/plugins
+    fi
+
 
     for exe in ${VIMBAX_EXAMPLES}; do 
         install -m 0755 ${S}/bin/${exe}  ${D}${vimbax_bindir}
