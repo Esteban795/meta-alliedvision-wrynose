@@ -1,6 +1,6 @@
 SUMMARY = "Allied Vision Camera Reference Image with Wayland"
 
-IMAGE_FEATURES += "splash package-management ssh-server-openssh hwcodecs weston debug-tweaks"
+IMAGE_FEATURES += "splash package-management ssh-server-openssh hwcodecs weston"
 
 LICENSE = "BSD-3-Clause"
 
